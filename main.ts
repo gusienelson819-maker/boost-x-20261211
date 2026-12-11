@@ -16,6 +16,10 @@ const posts = data.posts.map((p) => {
 });
 if (new Set(posts).size !== posts.length) throw new Error("Posts must be distinct");
 
+// All posts must come from one X account, as the bounty requires.
+const handles = new Set(posts.map((p) => new URL(p).pathname.split("/")[1].toLowerCase()));
+if (handles.size !== 1) throw new Error("All posts must be from one X account");
+
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "POSTS.json"), JSON.stringify({ posts }, null, 2) + "\n");
-console.log(`Wrote ${posts.length} post addresses`);
+console.log(`Wrote ${posts.length} post addresses from @${[...handles][0]}`);
